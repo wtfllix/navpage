@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>极简导航页</title>
+    <link rel="icon" href="https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg"/>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <button class="theme-toggle" id="theme-toggle" title="切换主题">🌙</button>
+        <div class="header-content">
+            <h1>极简导航</h1>
+            <p>快速访问您常用的网站</p>
+        </div>
+    </header>
+    
+    <div class="search-section">
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="搜索书签或输入关键词进行搜索...">
+                <button id="search-button">搜索</button>
+            </div>
+        </div>
+        <div class="quick-actions" id="quick-actions">
+            <!-- 快速操作按钮将动态生成 -->
+        </div>
+        <div class="loading-spinner" id="loading-spinner"></div>
+    </div>
+    
+    <div class="bookmarks" id="bookmarks-container">
+        <!-- 书签内容将通过JavaScript动态加载 -->
+    </div>
+
+    <footer class="fade-in">
+        <p>&copy; 2025 极简导航 | 让访问更便捷</p>
+    </footer>
+
+    <a href="admin.html" class="admin-link fade-in">管理</a>
+
+    <button id="refresh-btn" title="刷新书签">🔄</button>
+
+    <!-- 浮动粒子背景 -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

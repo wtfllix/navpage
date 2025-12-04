@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书签管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin: 20px 0 40px;
+        }
+
+        h1 {
+            font-weight: 300;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3367d6;
+        }
+
+        .btn-success {
+            background: #34a853;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2d8e47;
+        }
+
+        .btn-danger {
+            background: #ea4335;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d33b27;
+        }
+
+        .categories-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-title {
+            font-size: 18px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .links-list {
+            margin-bottom: 15px;
+        }
+
+        .link-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+
+        .link-info {
+            flex: 1;
+        }
+
+        .link-name {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .link-url {
+            font-size: 12px;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .add-link-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4285f4;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateX(100%);
+            transition: transform 0.3s;
+        }
+
+        .status-message.success {
+            background: #34a853;
+        }
+
+        .status-message.error {
+            background: #ea4335;
+        }
+
+        .status-message.show {
+            transform: translateX(0);
+        }
+
+        /* 登录界面样式 */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            color: #444;
+            font-weight: 300;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4285f4;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover {
+            background: #3367d6;
+        }
+
+        .error-message {
+            color: #ea4335;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录界面 -->
+    <div id="login-container" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h2>管理登录</h2>
+                <p>请输入密码访问管理界面</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" required autofocus>
+                </div>
+                <button type="submit" class="login-btn">登录</button>
+                <div id="error-message" class="error-message">密码错误，请重试</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 管理界面内容 -->
+    <div id="admin-content" style="display: none;">
+        <div class="header">
+            <h1>书签管理</h1>
+            <p>管理您的导航书签</p>
+        </div>
+
+    <div class="toolbar">
+        <div>
+            <button class="btn btn-primary" onclick="addCategory()">添加分类</button>
+            <button class="btn btn-success" onclick="saveChanges()">保存更改</button>
+        </div>
+        <div>
+            <button class="btn btn-primary" onclick="previewPage()">预览页面</button>
+            <button class="btn btn-success" onclick="exportConfig()">导出配置</button>
+            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importConfig(event)">
+            <button class="btn btn-primary" onclick="document.getElementById('import-file').click()">导入配置</button>
+        </div>
+    </div>
+
+    <div class="categories-container" id="categories-container">
+        <!-- 分类卡片将在这里动态生成 -->
+    </div>
+
+    <!-- 添加/编辑分类模态框 -->
+    <div id="category-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">添加分类</h2>
+            </div>
+            <div class="form-group">
+                <label for="category-name">分类名称</label>
+                <input type="text" id="category-name" placeholder="输入分类名称">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveCategory()">保存</button>
+                <button class="btn" onclick="closeModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑链接模态框 -->
+    <div id="link-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="link-modal-title">添加链接</h2>
+            </div>
+            <div class="form-group">
+                <label for="link-name">链接名称</label>
+                <input type="text" id="link-name" placeholder="输入链接名称">
+            </div>
+            <div class="form-group">
+                <label for="link-url">链接地址</label>
+                <input type="url" id="link-url" placeholder="输入链接地址，如：https://example.com">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveLink()">保存</button>
+                <button class="btn" onclick="closeLinkModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bookmarksData = { categories: [] };
+        let currentCategoryIndex = -1;
+        let currentLinkIndex = -1;
+        let isEditingCategory = false;
+        let isEditingLink = false;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthentication();
+            addLogoutButton();
+        });
+
+        // 加载书签数据
+        async function loadBookmarks() {
+            try {
+                const response = await fetch('bookmarks.json');
+                if (!response.ok) throw new Error('无法加载书签数据');
+                bookmarksData = await response.json();
+                renderCategories();
+            } catch (error) {
+                showStatus('加载失败: ' + error.message, 'error');
+            }
+        }
+
+        // 渲染分类
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = '';
+
+            bookmarksData.categories.forEach((category, index) => {
+                const categoryCard = createCategoryCard(category, index);
+                container.appendChild(categoryCard);
+            });
+        }
+
+        // 创建分类卡片
+        function createCategoryCard(category, index) {
+            const card = document.createElement('div');
+            card.className = 'category-card';
+            card.innerHTML = `
+                <div class="category-header">
+                    <h3 class="category-title">${category.name}</h3>
+                    <div>
+                        <button class="btn btn-primary btn-small" onclick="editCategory(${index})">编辑</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteCategory(${index})">删除</button>
+                    </div>
+                </div>
+                <div class="links-list" id="links-${index}">
+                    ${category.links.map((link, linkIndex) => `
+                        <div class="link-item">
+                            <div class="link-info">
+                                <div class="link-name">${link.name}</div>
+                                <div class="link-url">${link.url}</div>
+                            </div>
+                            <div class="link-actions">
+                                <button class="btn btn-primary btn-small" onclick="editLink(${index}, ${linkIndex})">编辑</button>
+                                <button class="btn btn-danger btn-small" onclick="deleteLink(${index}, ${linkIndex})">删除</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="add-link-form">
+                    <button class="btn btn-success" onclick="addLink(${index})">添加链接</button>
+                </div>
+            `;
+            return card;
+        }
+
+        // 添加分类
+        function addCategory() {
+            isEditingCategory = false;
+            currentCategoryIndex = -1;
+            document.getElementById('modal-title').textContent = '添加分类';
+            document.getElementById('category-name').value = '';
+            document.getElementById('category-modal').style.display = 'block';
+        }
+
+        // 编辑分类
+        function editCategory(index) {
+            isEditingCategory = true;
+            currentCategoryIndex = index;
+            document.getElementById('modal-title').textContent = '编辑分类';
+            document.getElementById('category-name').value = bookmarksData.categories[index].name;
+            document.getElementById('category-modal').style.display = 'block';
+        }
+
+        // 删除分类
+        function deleteCategory(index) {
+            if (confirm(`确定要删除分类 "${bookmarksData.categories[index].name}" 吗？`)) {
+                bookmarksData.categories.splice(index, 1);
+                renderCategories();
+                showStatus('分类已删除', 'success');
+            }
+        }
+
+        // 保存分类
+        function saveCategory() {
+            const name = document.getElementById('category-name').value.trim();
+            if (!name) {
+                showStatus('请输入分类名称', 'error');
+                return;
+            }
+
+            if (isEditingCategory) {
+                bookmarksData.categories[currentCategoryIndex].name = name;
+            } else {
+                bookmarksData.categories.push({ name, links: [] });
+            }
+
+            renderCategories();
+            closeModal();
+            showStatus(isEditingCategory ? '分类已更新' : '分类已添加', 'success');
+        }
+
+        // 添加链接
+        function addLink(categoryIndex) {
+            isEditingLink = false;
+            currentCategoryIndex = categoryIndex;
+            currentLinkIndex = -1;
+            document.getElementById('link-modal-title').textContent = '添加链接';
+            document.getElementById('link-name').value = '';
+            document.getElementById('link-url').value = '';
+            document.getElementById('link-modal').style.display = 'block';
+        }
+
+        // 编辑链接
+        function editLink(categoryIndex, linkIndex) {
+            isEditingLink = true;
+            currentCategoryIndex = categoryIndex;
+            currentLinkIndex = linkIndex;
+            const link = bookmarksData.categories[categoryIndex].links[linkIndex];
+            document.getElementById('link-modal-title').textContent = '编辑链接';
+            document.getElementById('link-name').value = link.name;
+            document.getElementById('link-url').value = link.url;
+            document.getElementById('link-modal').style.display = 'block';
+        }
+
+        // 删除链接
+        function deleteLink(categoryIndex, linkIndex) {
+            const link = bookmarksData.categories[categoryIndex].links[linkIndex];
+            if (confirm(`确定要删除链接 "${link.name}" 吗？`)) {
+                bookmarksData.categories[categoryIndex].links.splice(linkIndex, 1);
+                renderCategories();
+                showStatus('链接已删除', 'success');
+            }
+        }
+
+        // 保存链接
+        function saveLink() {
+            const name = document.getElementById('link-name').value.trim();
+            const url = document.getElementById('link-url').value.trim();
+
+            if (!name || !url) {
+                showStatus('请填写完整的链接信息', 'error');
+                return;
+            }
+
+            if (!isValidUrl(url)) {
+                showStatus('请输入有效的URL地址', 'error');
+                return;
+            }
+
+            if (isEditingLink) {
+                bookmarksData.categories[currentCategoryIndex].links[currentLinkIndex] = { name, url };
+            } else {
+                bookmarksData.categories[currentCategoryIndex].links.push({ name, url });
+            }
+
+            renderCategories();
+            closeLinkModal();
+            showStatus(isEditingLink ? '链接已更新' : '链接已添加', 'success');
+        }
+
+        // 验证URL
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // 保存更改到文件
+        async function saveChanges() {
+            try {
+                // 这里需要后端支持来保存文件
+                // 如果没有后端，可以显示JSON内容让用户手动保存
+                const jsonContent = JSON.stringify(bookmarksData, null, 2);
+
+                // 创建下载链接
+                const blob = new Blob([jsonContent], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'bookmarks.json';
+                a.click();
+                URL.revokeObjectURL(url);
+
+                showStatus('配置文件已下载，请将其重命名为 bookmarks.json 并替换原文件', 'success');
+            } catch (error) {
+                showStatus('保存失败: ' + error.message, 'error');
+            }
+        }
+
+        // 导出配置
+        function exportConfig() {
+            const jsonContent = JSON.stringify(bookmarksData, null, 2);
+            const blob = new Blob([jsonContent], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bookmarks-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showStatus('配置已导出', 'success');
+        }
+
+        // 导入配置
+        function importConfig(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (!importedData.categories || !Array.isArray(importedData.categories)) {
+                        throw new Error('无效的配置文件格式');
+                    }
+                    bookmarksData = importedData;
+                    renderCategories();
+                    showStatus('配置已导入', 'success');
+                } catch (error) {
+                    showStatus('导入失败: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 预览页面
+        function previewPage() {
+            window.open('index.html', '_blank');
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('category-modal').style.display = 'none';
+        }
+
+        function closeLinkModal() {
+            document.getElementById('link-modal').style.display = 'none';
+        }
+
+        // 显示状态消息
+        function showStatus(message, type) {
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status-message ${type}`;
+            statusDiv.textContent = message;
+            document.body.appendChild(statusDiv);
+
+            setTimeout(() => statusDiv.classList.add('show'), 100);
+            setTimeout(() => {
+                statusDiv.classList.remove('show');
+                setTimeout(() => document.body.removeChild(statusDiv), 300);
+            }, 3000);
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // 登录相关功能
+        const DEFAULT_PASSWORD = '515250';
+        const LOGIN_KEY = 'admin_authenticated';
+
+        // 检查是否已经登录
+        function checkAuthentication() {
+            if (sessionStorage.getItem(LOGIN_KEY) === 'true') {
+                showAdminContent();
+            }
+        }
+
+        // 处理登录
+        function handleLogin(event) {
+            event.preventDefault();
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('error-message');
+
+            if (password === DEFAULT_PASSWORD) {
+                sessionStorage.setItem(LOGIN_KEY, 'true');
+                showAdminContent();
+                showStatus('登录成功', 'success');
+            } else {
+                errorMessage.style.display = 'block';
+                document.getElementById('password').value = '';
+                document.getElementById('password').focus();
+            }
+        }
+
+        // 显示管理界面内容
+        function showAdminContent() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('admin-content').style.display = 'block';
+            loadBookmarks();
+        }
+
+        // 登出功能
+        function logout() {
+            sessionStorage.removeItem(LOGIN_KEY);
+            location.reload();
+        }
+
+        // 添加登出按钮到工具栏
+        function addLogoutButton() {
+            const toolbar = document.querySelector('.toolbar');
+            const logoutBtn = document.createElement('button');
+            logoutBtn.className = 'btn btn-danger';
+            logoutBtn.textContent = '退出登录';
+            logoutBtn.onclick = logout;
+            toolbar.appendChild(logoutBtn);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "categories": [
+    {
+      "name": "Mac (192.168.31.95)",
+      "links": [
+        {"name": "💻OpenWebUI", "url": "http://192.168.31.95:3000"},
+        {"name": "🔑OneAPI", "url": "http://192.168.31.95:3002"},
+        {"name": "📝局域网告示板", "url": "http://192.168.31.138:3008/"},
+        {"name": "Emby", "url": "http://192.168.31.138:8096/"}
+      ]
+    },
+    {
+      "name": "TrueNAS (192.168.31.15)",
+      "links": [
+        {"name": "📁Filebrowser", "url": "http://192.168.31.15:30051"},
+        {"name": "🖼️immich", "url": "http://192.168.31.15:30041"},
+        {"name": "Minio", "url": "http://192.168.31.15:9000"},
+        {"name": "TrueNAS", "url": "http://192.168.31.15"}
+      ]
+    },
+    {
+      "name": "Aliyun (8.134.151.184)",
+      "links": [
+        {"name": "入职检查", "url": "http://8.134.151.184/fieldcheck"}
+      ]
+    },
+    {
+      "name": "娱乐",
+      "links": [
+        {"name": "Bilibili", "url": "https://bilibili.com"},
+        {"name": "虎牙", "url": "https://huya.com"},
+        {"name": "抖音", "url": "https://douyin.com"},
+        {"name": "Emby", "url": "http://192.168.31.138:8096/"}
+      ]
+    },
+    {
+      "name": "社交",
+      "links": [
+        {"name": "Weibo", "url": "https://weibo.com"},
+        {"name": "Facebook", "url": "https://facebook.com"},
+        {"name": "Instagram", "url": "https://instagram.com"},
+        {"name": "Reddit", "url": "https://reddit.com"}
+      ]
+    }
+  ]
+}
